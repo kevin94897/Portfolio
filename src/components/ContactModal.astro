@@ -1,0 +1,780 @@
+---
+// ContactModal.astro — invites visitors to get in touch.
+//
+// Native <dialog> (focus trap, Esc, inert background). Centered card on
+// desktop, bottom sheet on phones (swipe down to close).
+//
+// When it opens: automatically when the page loads, OPEN_DELAY_MS after the
+// load event (so the hero entrance plays first), once per session.
+// If the cookie notice or the project modal is open, the contact section is
+// on screen or the visitor is typing, it waits and opens as soon as that ends.
+//
+// Frequency (localStorage "kg-contact-modal"): after a dismissal it waits
+// 7 days; after a WhatsApp/form click or a sent form it never shows again.
+//
+// Testing: add ?cm=1 to any URL to open it after 1 s, ignoring the rules.
+// Other code can open it with window.openContactModal() or any element with
+// [data-open-contact-modal].
+import { Image } from "astro:assets";
+import foto from "../assets/images/foto_kevin.jpeg";
+import { useTranslations } from "../i18n/utils";
+
+const locale = (Astro.currentLocale || "es") as "es" | "en";
+const t = useTranslations(locale);
+const PHONE = "51947841355";
+const waHref = `https://wa.me/${PHONE}?text=${encodeURIComponent(t("wa.message"))}`;
+const formHref = locale === "en" ? "/en/#contact" : "/#contact";
+---
+
+<dialog id="contact-modal" class="cm" aria-labelledby="cm-title" aria-describedby="cm-desc">
+  <div class="cm-overlay" data-cm-close="backdrop" aria-hidden="true"></div>
+
+  <div class="cm-panel" tabindex="-1" autofocus>
+    <div class="cm-glow" aria-hidden="true"></div>
+
+    <!-- Drag zone (phones): handle + header -->
+    <div class="cm-drag">
+      <div class="cm-handle" aria-hidden="true"></div>
+      <div class="cm-head cm-in" style="--i:0">
+        <Image
+          src={foto}
+          alt=""
+          width={112}
+          height={112}
+          loading="lazy"
+          class="cm-avatar"
+        />
+        <div>
+          <p class="cm-name">Kevin Gómez</p>
+          <p class="cm-status"><span class="cm-dot" aria-hidden="true"></span>{t("cm.status")}</p>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="cm-x" data-cm-close="x" aria-label={t("cm.close")}>
+      <i class="ph ph-x" aria-hidden="true"></i>
+    </button>
+
+    <p class="cm-kicker cm-in" style="--i:1">{t("cm.kicker")}</p>
+    <h2 id="cm-title" class="cm-title cm-in" style="--i:2" set:html={t("cm.title")} />
+    <p id="cm-desc" class="cm-desc cm-in" style="--i:3">{t("cm.desc")}</p>
+
+    <ul class="cm-list cm-in" style="--i:4">
+      <li><i class="ph ph-check-circle" aria-hidden="true"></i>{t("cm.b1")}</li>
+      <li><i class="ph ph-check-circle" aria-hidden="true"></i>{t("cm.b2")}</li>
+      <li><i class="ph ph-check-circle" aria-hidden="true"></i>{t("cm.b3")}</li>
+    </ul>
+
+    <div class="cm-actions cm-in" style="--i:5">
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="cm-btn cm-btn--primary"
+        data-cm-convert="whatsapp"
+        data-track="contact_click"
+        data-track-method="whatsapp"
+        data-track-location="contact_modal"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.31l-.34-.2-3.57.93.95-3.48-.22-.36a9.4 9.4 0 0 1-1.45-5.03c0-5.2 4.24-9.43 9.45-9.43 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.67c0 5.2-4.24 9.44-9.44 9.44m8.03-17.47A11.28 11.28 0 0 0 12.05.7C5.8.7.7 5.8.7 12.07c0 2 .52 3.95 1.52 5.67L.6 23.64l6.03-1.58a11.33 11.33 0 0 0 5.42 1.38h.01c6.26 0 11.36-5.1 11.36-11.37 0-3.04-1.18-5.89-3.33-8.04"
+          ></path>
+        </svg>
+        {t("cm.wa")}
+      </a>
+      <a
+        href={formHref}
+        class="cm-btn cm-btn--ghost"
+        data-cm-convert="form"
+        data-track="cta_click"
+        data-track-location="contact_modal"
+        data-track-label="form"
+      >
+        {t("cm.form")}
+        <i class="ph ph-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <button type="button" class="cm-later cm-in" style="--i:6" data-cm-close="later">
+      {t("cm.later")}
+    </button>
+  </div>
+</dialog>
+
+<style is:global>
+  @property --cm-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  /* ── Shell: the dialog covers the viewport; overlay + panel live inside ── */
+  .cm {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 24px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    /* clip, not hidden: a hidden box can still be scrolled, and focusing the
+       panel on open would scroll it into view and cancel the slide-in. */
+    overflow: hidden;
+    overflow: clip;
+    align-items: center;
+    justify-content: center;
+  }
+  .cm[open] {
+    display: flex;
+  }
+  .cm::backdrop {
+    background: transparent;
+  }
+  /* The site hides the native cursor for its custom one, which can't sit
+     above the dialog's top layer — show the native cursor inside the modal. */
+  .cm {
+    cursor: auto;
+  }
+  /* Children inherit, so icons inside buttons keep the pointer cursor. */
+  .cm * {
+    cursor: inherit;
+  }
+  .cm a,
+  .cm button {
+    cursor: pointer;
+  }
+  /* Icons never steal the click from their button or link. */
+  .cm a > i,
+  .cm a > svg,
+  .cm button > i {
+    pointer-events: none;
+  }
+
+  .cm-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 3, 3, 0.72);
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  .cm.is-open .cm-overlay {
+    opacity: 1;
+  }
+
+  /* ── Panel (desktop: centered card) ── */
+  .cm-panel {
+    position: relative;
+    width: min(500px, 100%);
+    /* No inner scroll: the content is sized to fit (see the max-height
+       queries below), so the panel never shows a scrollbar. */
+    overflow: hidden;
+    padding: 36px 34px 26px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #131313 0%, #0a0a0a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 40px 120px rgba(0, 0, 0, 0.7),
+      0 0 80px rgba(180, 223, 0, 0.07);
+    opacity: 0;
+    transform: translateY(28px) scale(0.94);
+    filter: blur(8px);
+    outline: none;
+    transition:
+      opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.5s ease;
+  }
+  .cm.is-open .cm-panel {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .cm.is-closing .cm-panel {
+    transition-duration: 0.28s;
+    transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+  .cm.is-closing .cm-overlay {
+    transition-duration: 0.3s;
+  }
+
+  /* Lime light that sweeps once around the border on entrance */
+  .cm-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--cm-angle),
+      transparent 0 68%,
+      rgba(180, 223, 0, 0.95) 80%,
+      transparent 92%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cm.is-open .cm-panel::before {
+    animation: cm-sweep 2.2s cubic-bezier(0.65, 0, 0.35, 1) 0.35s both;
+  }
+  @keyframes cm-sweep {
+    0% {
+      --cm-angle: 0deg;
+      opacity: 0;
+    }
+    15%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      --cm-angle: 360deg;
+      opacity: 0;
+    }
+  }
+
+  .cm-glow {
+    position: absolute;
+    top: -140px;
+    right: -100px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(180, 223, 0, 0.16), transparent 65%);
+    pointer-events: none;
+  }
+
+  /* Staggered content entrance */
+  .cm-in {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.5s ease,
+      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--i, 0) * 55ms + 140ms);
+  }
+  .cm.is-open .cm-in {
+    opacity: 1;
+    transform: none;
+  }
+  .cm.is-closing .cm-in {
+    transition-delay: 0s;
+  }
+
+  .cm-handle {
+    display: none;
+  }
+
+  .cm-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .cm-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow:
+      0 0 0 2px #0a0a0a,
+      0 0 0 3px rgba(180, 223, 0, 0.6);
+  }
+  .cm-name {
+    color: #fff;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .cm-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--muted, #888);
+  }
+  .cm-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lime);
+  }
+  .cm-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--lime);
+    animation: cm-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes cm-ping {
+    75%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  .cm-x {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text);
+    font-size: 18px;
+    transition:
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.2s,
+      border-color 0.2s,
+      background 0.2s;
+  }
+  .cm-x:hover {
+    transform: rotate(90deg);
+    color: var(--lime);
+    border-color: rgba(180, 223, 0, 0.4);
+    background: rgba(180, 223, 0, 0.06);
+  }
+  .cm-x:focus-visible,
+  .cm-btn:focus-visible,
+  .cm-later:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 3px;
+  }
+
+  .cm-kicker {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 12px;
+  }
+  .cm-title {
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    margin-bottom: 14px;
+    padding-right: 24px;
+  }
+  .cm-title span {
+    color: var(--lime);
+  }
+  .cm-desc {
+    font-size: 15px;
+    line-height: 1.65;
+    color: rgba(232, 232, 232, 0.7);
+    margin-bottom: 20px;
+  }
+  .cm-list {
+    list-style: none;
+    display: grid;
+    gap: 9px;
+    margin-bottom: 26px;
+  }
+  .cm-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .cm-list i {
+    color: var(--lime);
+    font-size: 18px;
+  }
+
+  .cm-actions {
+    display: grid;
+    gap: 10px;
+  }
+  .cm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 50px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+  }
+  .cm-btn--primary {
+    background: var(--lime);
+    color: #000;
+  }
+  .cm-btn--primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 34px rgba(180, 223, 0, 0.35);
+  }
+  .cm-btn--ghost {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text);
+  }
+  .cm-btn--ghost:hover {
+    border-color: rgba(180, 223, 0, 0.5);
+    color: var(--lime);
+    transform: translateY(-2px);
+  }
+  .cm-btn--ghost i {
+    transition: transform 0.25s;
+  }
+  .cm-btn--ghost:hover i {
+    transform: translateX(3px);
+  }
+
+  .cm-later {
+    display: block;
+    margin: 18px auto 0;
+    padding: 6px 10px;
+    border: 0;
+    background: none;
+    font-size: 13px;
+    color: var(--muted, #888);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(255, 255, 255, 0.2);
+  }
+  .cm-later:hover {
+    color: var(--text);
+  }
+
+  /* ── Phones: bottom sheet that slides up from the bottom edge ── */
+  @media (max-width: 639px) {
+    .cm {
+      padding: 0;
+      align-items: flex-end;
+    }
+    .cm-panel {
+      width: 100%;
+      border-radius: 24px 24px 0 0;
+      border-bottom: 0;
+      padding: 14px 20px calc(18px + env(safe-area-inset-bottom));
+      opacity: 1;
+      filter: none;
+      transform: translateY(100%);
+      transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .cm.is-open .cm-panel {
+      transform: translateY(var(--cm-drag, 0px));
+    }
+    .cm.is-closing .cm-panel {
+      transition: transform 0.32s cubic-bezier(0.4, 0, 1, 1);
+    }
+    .cm-panel.is-dragging {
+      transition: none !important;
+    }
+    .cm-drag {
+      touch-action: none;
+      margin: 0 -20px;
+      padding: 0 20px;
+    }
+    .cm-handle {
+      display: block;
+      width: 42px;
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 18px;
+    }
+    .cm-x {
+      top: 26px;
+      right: 16px;
+    }
+    .cm-head {
+      margin-bottom: 18px;
+    }
+    .cm-desc {
+      font-size: 14px;
+    }
+  }
+
+  /* ── Short screens: tighten spacing so everything fits without scrolling ── */
+  @media (max-height: 760px) {
+    .cm-panel {
+      padding-top: 28px;
+      padding-bottom: 20px;
+    }
+    .cm-head {
+      margin-bottom: 16px;
+    }
+    .cm-avatar {
+      width: 44px;
+      height: 44px;
+    }
+    .cm-title {
+      font-size: clamp(1.6rem, 3.6vw, 2rem);
+      margin-bottom: 10px;
+    }
+    .cm-desc {
+      margin-bottom: 14px;
+    }
+    .cm-list {
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .cm-btn {
+      min-height: 46px;
+    }
+    .cm-later {
+      margin-top: 10px;
+    }
+  }
+  @media (max-height: 620px) {
+    .cm-list {
+      display: none;
+    }
+    .cm-kicker {
+      margin-bottom: 8px;
+    }
+  }
+  @media (max-height: 480px) {
+    .cm-desc,
+    .cm-head {
+      display: none;
+    }
+    .cm-panel {
+      padding-top: 22px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cm-panel,
+    .cm-in,
+    .cm-overlay {
+      transition: opacity 0.2s ease !important;
+      transform: none !important;
+      filter: none !important;
+    }
+    .cm-panel {
+      opacity: 0;
+    }
+    .cm.is-open .cm-panel {
+      opacity: 1;
+    }
+    .cm.is-open .cm-panel::before,
+    .cm-dot::after {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { track } from "../lib/analytics";
+
+  const KEY = "kg-contact-modal";
+  const DISMISS_DAYS = 7;
+  const OPEN_DELAY_MS = 2500;
+  const RETRY_MS = 1500;
+
+  const dialog = document.getElementById("contact-modal") as HTMLDialogElement | null;
+  const panel = dialog?.querySelector<HTMLElement>(".cm-panel");
+
+  type Saved = { status: "dismissed" | "converted"; ts: number };
+
+  const read = (): Saved | null => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "null");
+    } catch {
+      return null;
+    }
+  };
+  const save = (status: Saved["status"]) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ status, ts: Date.now() }));
+    } catch {}
+  };
+  const shownThisSession = () => {
+    try {
+      return sessionStorage.getItem(KEY) === "1";
+    } catch {
+      return false;
+    }
+  };
+
+  function allowedByHistory(): boolean {
+    const saved = read();
+    if (saved?.status === "converted") return false;
+    if (saved?.status === "dismissed" && Date.now() - saved.ts < DISMISS_DAYS * 864e5) return false;
+    return !shownThisSession();
+  }
+
+  // Reasons to wait a bit instead of interrupting right now.
+  function busy(): boolean {
+    if (document.body.classList.contains("consent-open")) return true;
+    if (document.getElementById("proj-modal")?.classList.contains("open")) return true;
+    const el = document.activeElement;
+    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+    const contact = document.getElementById("contact");
+    if (contact) {
+      const r = contact.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) return true;
+    }
+    return false;
+  }
+
+  if (dialog && panel) {
+    const isPhone = () => matchMedia("(max-width: 639px)").matches;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let closing = false;
+    let prevOverflow = "";
+
+    function open(trigger: string) {
+      if (!dialog || dialog.open) return;
+      prevOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = "hidden";
+      document.dispatchEvent(new Event("lenis:stop"));
+      dialog.showModal();
+      dialog.scrollTop = 0; // fallback for browsers without overflow: clip
+      panel!.focus({ preventScroll: true });
+      // Two frames so the closed styles are painted before animating in.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => dialog.classList.add("is-open")),
+      );
+      try {
+        sessionStorage.setItem(KEY, "1");
+      } catch {}
+      track("contact_modal_view", { trigger });
+    }
+
+    function close(method: string, after?: () => void) {
+      if (!dialog || !dialog.open || closing) return;
+      closing = true;
+      dialog.classList.add("is-closing");
+      dialog.classList.remove("is-open");
+      panel!.style.removeProperty("--cm-drag");
+      const done = () => {
+        dialog.close();
+        dialog.classList.remove("is-closing");
+        document.documentElement.style.overflow = prevOverflow;
+        document.dispatchEvent(new Event("lenis:start"));
+        closing = false;
+        after?.();
+      };
+      setTimeout(done, reduced ? 200 : 340);
+      if (method !== "whatsapp" && method !== "form") {
+        save("dismissed");
+        track("contact_modal_close", { method });
+      }
+    }
+
+    // Close: X, "Ahora no", backdrop click, Esc
+    dialog.addEventListener("click", (e) => {
+      const btn = (e.target as Element).closest<HTMLElement>("[data-cm-close]");
+      if (btn) close(btn.dataset.cmClose || "x");
+    });
+    dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      close("esc");
+    });
+
+    // Conversions: WhatsApp opens in a new tab; the form link scrolls to the
+    // contact section when it's on this page.
+    dialog.querySelectorAll<HTMLAnchorElement>("[data-cm-convert]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        const kind = a.dataset.cmConvert!;
+        save("converted");
+        if (kind === "whatsapp") {
+          close("whatsapp");
+          return;
+        }
+        const target = document.getElementById("contact");
+        if (!target) return; // other page → normal navigation to /#contact
+        e.preventDefault();
+        close("form", () => {
+          const lenis = (window as any).__lenis;
+          const offset = -(parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+          if (lenis) lenis.scrollTo(target, { offset, duration: reduced ? 0 : 1.2 });
+          else target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+          setTimeout(
+            () => document.getElementById("fname")?.focus({ preventScroll: true }),
+            reduced ? 50 : 1300,
+          );
+        });
+      });
+    });
+
+    // A sent contact form counts as converted (dispatched by HomePage.astro).
+    document.addEventListener("kg:lead", () => save("converted"));
+
+    // ── Swipe down to close (phones) ──
+    const dragZone = dialog.querySelector<HTMLElement>(".cm-drag");
+    let startY = 0;
+    let lastY = 0;
+    let lastT = 0;
+    let dragging = false;
+    dragZone?.addEventListener("pointerdown", (e) => {
+      if (!isPhone() || e.button !== 0) return;
+      dragging = true;
+      startY = lastY = e.clientY;
+      lastT = e.timeStamp;
+      panel.classList.add("is-dragging");
+      dragZone.setPointerCapture(e.pointerId);
+    });
+    dragZone?.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dy = Math.max(0, e.clientY - startY);
+      panel.style.setProperty("--cm-drag", `${dy}px`);
+      lastY = e.clientY;
+      lastT = e.timeStamp;
+    });
+    const endDrag = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      panel.classList.remove("is-dragging");
+      const dy = Math.max(0, e.clientY - startY);
+      const velocity = (e.clientY - lastY) / Math.max(1, e.timeStamp - lastT);
+      if (dy > 110 || (dy > 30 && velocity > 0.5)) close("swipe");
+      else panel.style.removeProperty("--cm-drag");
+    };
+    dragZone?.addEventListener("pointerup", endDrag);
+    dragZone?.addEventListener("pointercancel", endDrag);
+
+    // ── Manual openers ──
+    (window as any).openContactModal = () => open("manual");
+    document.addEventListener("click", (e) => {
+      const opener = (e.target as Element).closest("[data-open-contact-modal]");
+      if (opener) {
+        e.preventDefault();
+        open("manual");
+      }
+    });
+
+    // ── Automatic opening on page load ──
+    const forced = new URLSearchParams(location.search).has("cm");
+    const isErrorPage = !!document.querySelector('meta[name="robots"][content^="noindex"]');
+
+    if (forced) {
+      setTimeout(() => open("test"), 1000);
+    } else if (!isErrorPage && allowedByHistory()) {
+      const attempt = () => (busy() ? setTimeout(attempt, RETRY_MS) : open("page_load"));
+      const schedule = () => setTimeout(attempt, OPEN_DELAY_MS);
+      if (document.readyState === "complete") schedule();
+      else addEventListener("load", schedule, { once: true });
+    }
+  }
+</script>

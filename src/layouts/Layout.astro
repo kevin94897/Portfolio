@@ -6,6 +6,7 @@
 import "../styles/global.css";
 import CookieConsent from "../components/CookieConsent.astro";
 import WhatsAppButton from "../components/WhatsAppButton.astro";
+import ContactModal from "../components/ContactModal.astro";
 
 export interface Props {
   title?: string;
@@ -360,6 +361,7 @@ const structuredData = {
 
     <WhatsAppButton />
     <CookieConsent />
+    {!noindex && <ContactModal />}
 
     <!-- GA4 / Clarity event layer (no-op outside production) -->
     <script>
@@ -421,26 +423,54 @@ const structuredData = {
       gsap.ticker.add((time) => lenis.raf(time * 1000));
       gsap.ticker.lagSmoothing(0);
 
-      // ── Section scroll snapping ─────────────────────────────
-      // Native CSS scroll-snap fights Lenis, so use lenis/snap instead.
-      // "proximity" + small threshold: only snaps when a wheel gesture ends
-      // close to a section top, so tall sections (Projects track) stay free.
-      // Snap ignores touch events → mobile keeps native momentum scroll.
+      // ── Section scroll snapping (directional) ───────────────
+      // Native CSS scroll-snap fights Lenis, and lenis/snap always picks the
+      // NEAREST point — even one behind the scroll direction — which pulled
+      // the page back up after scrolling past a section top and, at the end,
+      // bounced it back to #contact. This snap only moves forward, in the
+      // direction of the gesture, and treats the page bottom as a snap point.
+      // It waits for the wheel to go quiet, so trackpad momentum finishes
+      // first. Wheel only: touch keeps native scrolling on phones.
       const snapSections = document.querySelectorAll<HTMLElement>(
         "#main-content > section[id]",
       );
-      if (
-        snapSections.length > 1 && !prefersReduced) {
-        import("lenis/snap").then(({ default: Snap }) => {
-          const snap = new Snap(lenis, {
-            type: "proximity",
-            distanceThreshold: "40%",
-            debounce: 300,
-            duration: 0.9,
-            easing: (t: number) => 1 - Math.pow(1 - t, 4),
-          });
-          snapSections.forEach((el) => snap.addElement(el, { align: ["start"] }));
-        });
+      if (snapSections.length > 1 && !prefersReduced) {
+        const SNAP_RANGE = 0.3; // max distance to snap, as a fraction of the viewport
+        const SNAP_IDLE_MS = 180; // wheel silence that ends a gesture
+        const snapEase = (t: number) => 1 - Math.pow(1 - t, 4);
+        let dir = 0;
+        let idleTimer: ReturnType<typeof setTimeout>;
+
+        const snapPoints = () => {
+          const pts = [...snapSections].map((el) =>
+            Math.round(el.getBoundingClientRect().top + lenis.scroll),
+          );
+          pts.push(lenis.limit); // the page bottom
+          return pts;
+        };
+
+        const settle = () => {
+          if (!dir || (lenis as any).isStopped) return;
+          const y = lenis.targetScroll;
+          const range = window.innerHeight * SNAP_RANGE;
+          const ahead = snapPoints().filter((p) =>
+            dir > 0 ? p > y + 1 && p - y <= range : p < y - 1 && y - p <= range,
+          );
+          if (!ahead.length) return;
+          const target = dir > 0 ? Math.min(...ahead) : Math.max(...ahead);
+          lenis.scrollTo(target, { duration: 0.8, easing: snapEase });
+        };
+
+        window.addEventListener(
+          "wheel",
+          (e) => {
+            if (e.ctrlKey || Math.abs(e.deltaY) < 1) return; // pinch-zoom / horizontal
+            dir = Math.sign(e.deltaY);
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(settle, SNAP_IDLE_MS);
+          },
+          { passive: true },
+        );
       }
 
       // Allow other components to pause/resume Lenis (e.g. scroll-hijack sections)

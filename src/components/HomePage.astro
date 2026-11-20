@@ -503,6 +503,8 @@ import Cursor from "./Cursor.astro";
 
         if (res.ok && data.ok) {
           track("generate_lead", { form: "contact", lang: currentLang });
+          // Tells ContactModal not to invite this visitor again.
+          document.dispatchEvent(new Event("kg:lead"));
           showToast(
             "success",
             currentLang === "en"
