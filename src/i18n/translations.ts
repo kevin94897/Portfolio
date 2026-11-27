@@ -41,6 +41,12 @@ export const translations: Record<'es' | 'en', Record<string, string>> = {
     "services.s4.name": "SEO & Analytics",
     "services.s4.desc":
       "SEO técnico y on-page, GTM, Google Analytics, Facebook Pixel, SEMRush, Screaming Frog y reportes de leads.",
+    "services.ai.tag": "Nuevo · Webs hechas con IA",
+    "services.ai.title": "¿Hiciste tu web con IA? Te ayudo a publicarla y posicionarla en Google",
+    "services.ai.desc":
+      "Creaste tu web con Lovable, Bolt, v0 o ChatGPT y no sabes cómo subirla ni por qué no aparece en Google. La publico en la nube con tu dominio, reviso seguridad y velocidad, y la dejo lista para posicionar, sin rehacer tu trabajo.",
+    "services.ai.cta": "Agenda una llamada gratis",
+    "services.ai.guide": "Lee la guía paso a paso",
     "exp.label": "03 — Carrera",
     "exp.title": "Experiencia &amp; Educación",
     "exp.work": "Experiencia Laboral",
@@ -162,6 +168,8 @@ export const translations: Record<'es' | 'en', Record<string, string>> = {
     "contact.title": "Hablemos Hoy",
     "contact.desc":
       "¿Tienes un proyecto en mente? Estoy disponible para freelance, colaboraciones y nuevas oportunidades. Escríbeme.",
+    "contact.book": "Agenda una llamada",
+    "contact.booksub": "Calendly · gratis, sin compromiso",
     "contact.docs": "Documentos",
     "contact.docsub":
       "Descarga mi CV, carta de presentación o carta de recomendación.",
@@ -256,6 +264,12 @@ export const translations: Record<'es' | 'en', Record<string, string>> = {
     "services.s4.name": "SEO & Analytics",
     "services.s4.desc":
       "Technical and on-page SEO, GTM, Google Analytics, Facebook Pixel, SEMRush, Screaming Frog, and lead reports.",
+    "services.ai.tag": "New · AI-built websites",
+    "services.ai.title": "Built your website with AI? I'll help you launch it and rank on Google",
+    "services.ai.desc":
+      "You built your site with Lovable, Bolt, v0 or ChatGPT and don't know how to put it online or why it isn't showing up on Google. I deploy it to the cloud on your own domain, check security and speed, and get it ready to rank, without redoing your work.",
+    "services.ai.cta": "Book a free call",
+    "services.ai.guide": "Read the step-by-step guide",
     "exp.label": "03 — Career",
     "exp.title": "Experience &amp; Education",
     "exp.work": "Work Experience",
@@ -377,6 +391,8 @@ export const translations: Record<'es' | 'en', Record<string, string>> = {
     "contact.title": "Let's Talk Today",
     "contact.desc":
       "Have a project in mind? I'm available for freelance, collaborations, and new opportunities. Write to me.",
+    "contact.book": "Book a call",
+    "contact.booksub": "Calendly · free, no commitment",
     "contact.docs": "Documents",
     "contact.docsub":
       "Download my CV, cover letter, or recommendation letter.",
