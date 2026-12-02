@@ -52,12 +52,14 @@ const t = useTranslations(locale);
     </div>
 
     <div
-      class="overflow-hidden relative z-[2]"
+      class="overflow-hidden relative z-[2] py-3 -my-3"
       id="emblaTestimonials"
       role="region"
       aria-label="Carrusel de testimonios"
     >
-      <div class="flex gap-5">
+      <!-- Spacing is slide padding, not `gap`: with loop: true Embla wraps the
+           last slide next to the first, and a flex gap never reaches that seam. -->
+      <div class="flex -ml-6">
         {
           [
             {
@@ -85,8 +87,8 @@ const t = useTranslations(locale);
               role: "UI/UX Designer",
             },
           ].map((item) => (
-            <div class="flex-[0_0_calc(90%-10px)] md:flex-[0_0_calc(50%-10px)] min-w-0">
-              <figure class="testimonial-card relative z-[2] bg-surface2 p-[34px] h-full duration-300">
+            <div class="flex-[0_0_90%] md:flex-[0_0_50%] min-w-0 pl-6">
+              <figure class="testimonial-card relative z-[2] bg-surface2 border border-white/[0.09] p-[34px] h-full transition-[border-color,transform] duration-300 hover:border-lime/40 hover:-translate-y-1">
                 <div
                   class="font-syne text-[38px] text-lime leading-none mb-3"
                   aria-hidden="true"
