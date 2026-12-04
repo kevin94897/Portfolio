@@ -28,6 +28,10 @@
   Cache-Control: public, max-age=604800
   Content-Disposition: inline
 
+# ─── RSS feed — for feed readers, not for search results ─────────────────────
+/rss.xml
+  X-Robots-Tag: noindex
+
 # ─── HTML pages — always revalidate ──────────────────────────────────────────
 /*.html
   Cache-Control: public, max-age=0, must-revalidate

@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
 
 import cloudflare from "@astrojs/cloudflare";
+import remarkUnpublishedLinks from "./src/lib/remark-unpublished-links.mjs";
 
 export default defineConfig({
   output: "hybrid",
@@ -18,6 +19,11 @@ export default defineConfig({
   },
 
   integrations: [sitemap(), tailwind()],
+
+  // Links to scheduled/draft posts render as plain text until they go live.
+  markdown: {
+    remarkPlugins: [remarkUnpublishedLinks],
+  },
   compressHTML: true,
 
   build: {
