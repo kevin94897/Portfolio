@@ -2,6 +2,7 @@
 title: "Hiciste tu web con IA: cómo publicarla y que aparezca en Google"
 description: "Guía para subir a internet una web creada con IA (Lovable, Bolt, v0, ChatGPT) con dominio propio, y los pasos SEO para que Google la encuentre y la posicione."
 pubDate: 2026-11-27
+updatedDate: 2026-12-12
 category: "SEO"
 tags: ["web hecha con ia", "publicar página web", "vibe coding", "seo", "google search console"]
 ---
@@ -95,6 +96,14 @@ Si ya hiciste tu web con IA y quieres que salga bien desde el primer día, te ay
 [Agenda una llamada gratuita](https://calendly.com/kevin94897/llamada-con-kevin-gomez) y vemos juntos tu proyecto.
 
 ## Preguntas frecuentes
+
+### ¿Dónde publico la app que hice con ChatGPT o Lovable para que funcione en internet?
+
+Si la herramienta te deja exportar el código, súbelo a GitHub y conéctalo a Vercel, Netlify o Cloudflare Pages: las tres publican webs y apps pequeñas gratis o casi gratis. Lovable, Bolt y v0 también tienen un botón para publicar en su propio subdominio, que sirve para probar, pero para un negocio conviene conectar tu dominio propio. Si la app usa base de datos o inicio de sesión, revisa antes que las claves no queden expuestas en el código.
+
+### Hice una aplicación con IA y no sé programar, ¿cómo la pongo en línea con mi dominio?
+
+Compra el dominio (por ejemplo en Cloudflare, Namecheap o Punto.pe para `.pe`), publica la app en Vercel, Netlify o Cloudflare Pages y, en el panel de la plataforma, agrega tu dominio. La plataforma te indica qué registros DNS copiar en el panel donde compraste el dominio; en unas horas la app responde en tu dirección con HTTPS. No necesitas programar, pero sí revisar que todo funcione después: formularios, pagos y que Google pueda leer el contenido.
 
 ### ¿Cuánto cuesta publicar una web hecha con IA?
 

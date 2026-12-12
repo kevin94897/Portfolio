@@ -1,6 +1,6 @@
 ---
-title: "Ley de inteligencia artificial en Perú: qué exige el reglamento y si le aplica a tu empresa"
-description: "La Ley 31814 y su reglamento ya exigen obligaciones a empresas que usan IA en Perú. Qué sectores van primero, qué cambia si tu web usa un chatbot y cómo prepararte."
+title: "Ley 31814 de IA en Perú: obligaciones y plazos para empresas"
+description: "Resumen de la Ley 31814 y su reglamento: plazos por sector (el primero ya venció), obligaciones, qué cambia si usas un chatbot y 5 pasos para adecuarte."
 pubDate: 2026-11-19
 category: "Legal"
 tags: ["ley de inteligencia artificial", "ley 31814", "regulación ia", "peru", "chatbot"]

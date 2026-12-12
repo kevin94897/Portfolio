@@ -5,6 +5,10 @@ dist/
 .env.*
 !.env.example
 
+# Google OAuth credentials for the Search Console MCP server (never commit)
+.secrets/
+client_secret_*.json
+
 # macOS
 .DS_Store
 

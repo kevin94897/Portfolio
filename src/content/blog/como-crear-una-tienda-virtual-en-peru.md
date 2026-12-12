@@ -1,6 +1,6 @@
 ---
-title: "Cómo crear una tienda virtual en Perú: guía paso a paso para vender online"
-description: "Aprende cómo crear una tienda virtual en Perú paso a paso: plataforma, pagos, envíos, facturación SUNAT y SEO para vender online desde el primer mes."
+title: "Cómo crear una tienda virtual en Perú: guía paso a paso (2026)"
+description: "Crea tu tienda online en Perú en 7 pasos: plataforma, Yape y pasarelas de pago, envíos, facturación SUNAT, costos reales y checklist antes de lanzar."
 pubDate: 2026-09-29
 category: "E-commerce"
 tags: ["tienda virtual", "ecommerce", "peru", "woocommerce", "shopify"]

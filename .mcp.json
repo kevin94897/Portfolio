@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "gscServer": {
+      "command": "/Users/macminikevin/.local/bin/uvx",
+      "args": ["mcp-search-console"],
+      "env": {
+        "GSC_OAUTH_CLIENT_SECRETS_FILE": "/Users/macminikevin/Desktop/Portfolio/.secrets/client_secret_150847862672-si1pdnp3c6l5il6vekn1biaj3bviubv2.apps.googleusercontent.com.json"
+      }
+    }
+  }
+}
